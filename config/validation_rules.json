@@ -1,0 +1,33 @@
+{
+  "dataset": "source_orders",
+  "key_column": "order_line_id",
+  "batch_column": "batch_id",
+  "reference_date": "2026-10-01",
+  "severity_thresholds": {
+    "Critical": 99.5,
+    "Major": 99.0,
+    "Minor": 98.5
+  },
+  "signoff": {
+    "max_critical_rule_failures": 0,
+    "min_quality_score": 97.0,
+    "max_recon_critical": 150
+  },
+  "rules": [
+    {"rule_id": "R001", "column": "order_line_id", "check": "not_null",       "severity": "Critical", "dimension": "Completeness", "description": "Every line has a key"},
+    {"rule_id": "R002", "column": "order_line_id", "check": "unique",         "severity": "Critical", "dimension": "Uniqueness",   "description": "No line exported twice"},
+    {"rule_id": "R003", "column": "customer_id",   "check": "not_null",       "severity": "Major",    "dimension": "Completeness", "description": "Customer is known"},
+    {"rule_id": "R004", "column": "store_id",      "check": "not_null",       "severity": "Major",    "dimension": "Completeness", "description": "Store is known"},
+    {"rule_id": "R005", "column": "quantity",      "check": "numeric",        "severity": "Critical", "dimension": "Validity",     "description": "Quantity is a number"},
+    {"rule_id": "R006", "column": "quantity",      "check": "range",          "severity": "Major",    "dimension": "Validity",     "description": "Quantity between 1 and 100", "params": {"min": 1, "max": 100}},
+    {"rule_id": "R007", "column": "unit_price",    "check": "range",          "severity": "Major",    "dimension": "Validity",     "description": "Price between $0.01 and $10,000", "params": {"min": 0.01, "max": 10000}},
+    {"rule_id": "R008", "column": "discount_pct",  "check": "range",          "severity": "Major",    "dimension": "Validity",     "description": "Discount between 0% and 90%", "params": {"min": 0, "max": 0.9}},
+    {"rule_id": "R009", "column": "order_date",    "check": "date_format",    "severity": "Critical", "dimension": "Validity",     "description": "Order date is a real YYYY-MM-DD date", "params": {"format": "%Y-%m-%d"}},
+    {"rule_id": "R010", "column": "order_date",    "check": "not_future",     "severity": "Major",    "dimension": "Timeliness",   "description": "Order date not after the reference date"},
+    {"rule_id": "R011", "column": "country",       "check": "allowed_values", "severity": "Minor",    "dimension": "Validity",     "description": "Country is CA or US", "params": {"values": ["CA", "US"]}},
+    {"rule_id": "R012", "column": "email",         "check": "regex",          "severity": "Minor",    "dimension": "Validity",     "description": "Email looks like an email", "params": {"pattern": "^[^@\\s]+@[^@\\s]+\\.[a-zA-Z]{2,}$"}},
+    {"rule_id": "R013", "column": "line_total",    "check": "line_total",     "severity": "Major",    "dimension": "Consistency",  "description": "line_total = quantity x unit_price x (1 - discount), within 1 cent", "params": {"tolerance": 0.011}},
+    {"rule_id": "R014", "column": "category",      "check": "allowed_values", "severity": "Minor",    "dimension": "Validity",     "description": "Category is in the product catalogue", "params": {"values": ["Electronics", "Home & Kitchen", "Grocery", "Apparel", "Toys", "Health & Beauty", "Sports"]}},
+    {"rule_id": "R015", "column": "order_status",  "check": "allowed_values", "severity": "Major",    "dimension": "Validity",     "description": "Status is a known value", "params": {"values": ["COMPLETED", "RETURNED", "CANCELLED"]}}
+  ]
+}

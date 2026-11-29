@@ -1,0 +1,212 @@
+"""
+Rule-driven row-level validation engine.
+
+Rules live in config/validation_rules.json, not in code. Each rule names a
+column, a check type, a severity and a data-quality dimension. Adding a new
+rule usually means adding one line of JSON.
+
+For every rule and every batch the engine records rows checked, rows failed,
+pass rate, and PASS/FAIL against the severity's threshold. Every failing row
+goes to a defect log so any number in the report can be traced back to the
+exact records behind it.
+
+Quality score (per batch) = % of rows that pass every Critical and Major rule.
+Minor rules are reported but don't lower the score.
+
+Outputs (data/processed/):
+  rule_results.csv     one row per batch x rule
+  batch_scorecard.csv  one row per batch: score, dimension scores, sign-off
+  defect_log.csv       one row per failing row x rule
+
+Usage:
+    python src/validator.py
+    python src/validator.py --input data/raw/source_orders.csv --rules config/validation_rules.json
+"""
+
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+# ------------------------------------------------------------------ checks
+# Each check takes (column Series, params, full DataFrame, config) and returns
+# a boolean Series that is True where the row FAILS.
+
+def check_not_null(s, p, df, cfg):
+    return s.isna() | (s.astype(str).str.strip() == "")
+
+
+def check_unique(s, p, df, cfg):
+    # first occurrence passes, every repeat fails
+    return s.duplicated(keep="first") & s.notna()
+
+
+def check_numeric(s, p, df, cfg):
+    return pd.to_numeric(s, errors="coerce").isna() & s.notna()
+
+
+def check_range(s, p, df, cfg):
+    v = pd.to_numeric(s, errors="coerce")
+    # values that aren't numbers are R005's job, not this rule's
+    return v.notna() & ((v < p["min"]) | (v > p["max"]))
+
+
+def check_date_format(s, p, df, cfg):
+    parsed = pd.to_datetime(s, format=p["format"], errors="coerce")
+    return parsed.isna() & s.notna()
+
+
+def check_not_future(s, p, df, cfg):
+    parsed = pd.to_datetime(s, format="%Y-%m-%d", errors="coerce")
+    return parsed > pd.Timestamp(cfg["reference_date"])
+
+
+def check_allowed_values(s, p, df, cfg):
+    return s.notna() & ~s.isin(p["values"])
+
+
+def check_regex(s, p, df, cfg):
+    return s.notna() & ~s.astype(str).str.match(p["pattern"])
+
+
+def check_line_total(s, p, df, cfg):
+    q = pd.to_numeric(df["quantity"], errors="coerce")
+    price = pd.to_numeric(df["unit_price"], errors="coerce")
+    disc = pd.to_numeric(df["discount_pct"], errors="coerce")
+    expected = (q * price * (1 - disc)).round(2)
+    actual = pd.to_numeric(s, errors="coerce")
+    comparable = expected.notna() & actual.notna()
+    return comparable & ((expected - actual).abs() > p["tolerance"])
+
+
+CHECKS = {
+    "not_null": check_not_null,
+    "unique": check_unique,
+    "numeric": check_numeric,
+    "range": check_range,
+    "date_format": check_date_format,
+    "not_future": check_not_future,
+    "allowed_values": check_allowed_values,
+    "regex": check_regex,
+    "line_total": check_line_total,
+}
+
+
+# ------------------------------------------------------------------ engine
+def run_rules(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return (failure matrix: rows x rule_id booleans, defect log)."""
+    key, batch = cfg["key_column"], cfg["batch_column"]
+    fails = {}
+    logs = []
+    for rule in cfg["rules"]:
+        fn = CHECKS[rule["check"]]
+        mask = fn(df[rule["column"]], rule.get("params", {}), df, cfg).fillna(False).astype(bool)
+        fails[rule["rule_id"]] = mask
+        if mask.any():
+            logs.append(pd.DataFrame({
+                "batch_id": df.loc[mask, batch].values,
+                "record_key": df.loc[mask, key].values,
+                "rule_id": rule["rule_id"],
+                "column": rule["column"],
+                "check": rule["check"],
+                "severity": rule["severity"],
+                "dimension": rule["dimension"],
+                "bad_value": df.loc[mask, rule["column"]].astype(str).values,
+            }))
+    matrix = pd.DataFrame(fails, index=df.index)
+    log = pd.concat(logs, ignore_index=True) if logs else pd.DataFrame()
+    return matrix, log
+
+
+def summarize(df, matrix, cfg, run_id):
+    batch = df[cfg["batch_column"]]
+    rules = pd.DataFrame(cfg["rules"])
+    thr = cfg["severity_thresholds"]
+
+    # per batch x rule
+    rows = []
+    for b, idx in batch.groupby(batch).groups.items():
+        n = len(idx)
+        for _, r in rules.iterrows():
+            failed = int(matrix.loc[idx, r.rule_id].sum())
+            pass_rate = 100 * (n - failed) / n
+            rows.append({
+                "run_id": run_id, "batch_id": b, "rule_id": r.rule_id, "column": r.column,
+                "check": r.check, "severity": r.severity, "dimension": r.dimension,
+                "description": r.description, "rows_checked": n, "rows_failed": failed,
+                "pass_rate_pct": round(pass_rate, 3), "threshold_pct": thr[r.severity],
+                "status": "PASS" if pass_rate >= thr[r.severity] else "FAIL",
+            })
+    rule_results = pd.DataFrame(rows)
+
+    # per batch scorecard
+    blocking = rules[rules.severity.isin(["Critical", "Major"])].rule_id.tolist()
+    row_ok = ~matrix[blocking].any(axis=1)
+    score = row_ok.groupby(batch).mean() * 100
+
+    dims = {}
+    for d, ids in rules.groupby("dimension").rule_id:
+        dims[f"{d.lower()}_pct"] = (~matrix[list(ids)].any(axis=1)).groupby(batch).mean() * 100
+
+    sc = pd.DataFrame({"quality_score_pct": score, **dims}).round(3)
+    sc["rows_checked"] = batch.value_counts().sort_index()
+    sc["rows_with_any_defect"] = matrix.any(axis=1).groupby(batch).sum()
+    rr = rule_results.groupby("batch_id")
+    sc["rules_failed"] = rr.apply(lambda g: (g.status == "FAIL").sum(), include_groups=False)
+    sc["critical_rules_failed"] = rr.apply(lambda g: ((g.status == "FAIL") & (g.severity == "Critical")).sum(),
+                                           include_groups=False)
+    sc["major_rules_failed"] = rr.apply(lambda g: ((g.status == "FAIL") & (g.severity == "Major")).sum(),
+                                        include_groups=False)
+    so = cfg["signoff"]
+    sc["signoff"] = np.where(
+        (sc.critical_rules_failed <= so["max_critical_rule_failures"]) & (sc.quality_score_pct >= so["min_quality_score"]),
+        "APPROVED", "REJECTED")
+    sc.insert(0, "run_id", run_id)
+    sc.index.name = "batch_id"
+    return rule_results, sc.reset_index()
+
+
+def validate(input_path: Path, rules_path: Path, out_dir: Path) -> dict:
+    cfg = json.loads(Path(rules_path).read_text())
+    # read everything as text: type problems are something to find, not to crash on
+    df = pd.read_csv(input_path, dtype=str, keep_default_na=False, na_values=[""])
+    df[cfg["batch_column"]] = df[cfg["batch_column"]].astype(int)
+
+    run_id = datetime.now().strftime("%Y%m%d%H%M%S")
+    matrix, log = run_rules(df, cfg)
+    rule_results, scorecard = summarize(df, matrix, cfg, run_id)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rule_results.to_csv(out_dir / "rule_results.csv", index=False)
+    scorecard.to_csv(out_dir / "batch_scorecard.csv", index=False)
+    log.insert(0, "defect_id", np.arange(1, len(log) + 1))
+    log.to_csv(out_dir / "defect_log.csv", index=False)
+    return {"rows": len(df), "rules": len(cfg["rules"]), "defects": len(log),
+            "rule_results": rule_results, "scorecard": scorecard}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", default=ROOT / "data" / "raw" / "source_orders.csv", type=Path)
+    ap.add_argument("--rules", default=ROOT / "config" / "validation_rules.json", type=Path)
+    ap.add_argument("--out", default=ROOT / "data" / "processed", type=Path)
+    a = ap.parse_args()
+
+    res = validate(a.input, a.rules, a.out)
+    print(f"Rows validated: {res['rows']:,}   Rules: {res['rules']}   Row-level defects logged: {res['defects']:,}\n")
+    totals = (res["rule_results"].groupby(["rule_id", "severity", "description"])
+              .rows_failed.sum().reset_index())
+    print(totals.to_string(index=False))
+    print()
+    cols = ["batch_id", "rows_checked", "quality_score_pct", "rules_failed", "critical_rules_failed", "signoff"]
+    print(res["scorecard"][cols].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

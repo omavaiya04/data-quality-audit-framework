@@ -1,0 +1,121 @@
+run_id,batch_id,rule_id,column,check,severity,dimension,description,rows_checked,rows_failed,pass_rate_pct,threshold_pct,status
+20261127223045,1,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,64703,0,100.0,99.5,PASS
+20261127223045,1,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,64703,139,99.785,99.5,PASS
+20261127223045,1,R003,customer_id,not_null,Major,Completeness,Customer is known,64703,250,99.614,99.0,PASS
+20261127223045,1,R004,store_id,not_null,Major,Completeness,Store is known,64703,138,99.787,99.0,PASS
+20261127223045,1,R005,quantity,numeric,Critical,Validity,Quantity is a number,64703,94,99.855,99.5,PASS
+20261127223045,1,R006,quantity,range,Major,Validity,Quantity between 1 and 100,64703,55,99.915,99.0,PASS
+20261127223045,1,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",64703,72,99.889,99.0,PASS
+20261127223045,1,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,64703,39,99.94,99.0,PASS
+20261127223045,1,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,64703,61,99.906,99.5,PASS
+20261127223045,1,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,64703,32,99.951,99.0,PASS
+20261127223045,1,R011,country,allowed_values,Minor,Validity,Country is CA or US,64703,49,99.924,98.5,PASS
+20261127223045,1,R012,email,regex,Minor,Validity,Email looks like an email,64703,143,99.779,98.5,PASS
+20261127223045,1,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",64703,252,99.611,99.0,PASS
+20261127223045,1,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,64703,0,100.0,98.5,PASS
+20261127223045,1,R015,order_status,allowed_values,Major,Validity,Status is a known value,64703,0,100.0,99.0,PASS
+20261127223045,2,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,65144,0,100.0,99.5,PASS
+20261127223045,2,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,65144,148,99.773,99.5,PASS
+20261127223045,2,R003,customer_id,not_null,Major,Completeness,Customer is known,65144,294,99.549,99.0,PASS
+20261127223045,2,R004,store_id,not_null,Major,Completeness,Store is known,65144,130,99.8,99.0,PASS
+20261127223045,2,R005,quantity,numeric,Critical,Validity,Quantity is a number,65144,108,99.834,99.5,PASS
+20261127223045,2,R006,quantity,range,Major,Validity,Quantity between 1 and 100,65144,62,99.905,99.0,PASS
+20261127223045,2,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",65144,82,99.874,99.0,PASS
+20261127223045,2,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,65144,57,99.913,99.0,PASS
+20261127223045,2,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,65144,53,99.919,99.5,PASS
+20261127223045,2,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,65144,29,99.955,99.0,PASS
+20261127223045,2,R011,country,allowed_values,Minor,Validity,Country is CA or US,65144,56,99.914,98.5,PASS
+20261127223045,2,R012,email,regex,Minor,Validity,Email looks like an email,65144,161,99.753,98.5,PASS
+20261127223045,2,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",65144,319,99.51,99.0,PASS
+20261127223045,2,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,65144,0,100.0,98.5,PASS
+20261127223045,2,R015,order_status,allowed_values,Major,Validity,Status is a known value,65144,0,100.0,99.0,PASS
+20261127223045,3,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,65146,0,100.0,99.5,PASS
+20261127223045,3,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,65146,136,99.791,99.5,PASS
+20261127223045,3,R003,customer_id,not_null,Major,Completeness,Customer is known,65146,254,99.61,99.0,PASS
+20261127223045,3,R004,store_id,not_null,Major,Completeness,Store is known,65146,97,99.851,99.0,PASS
+20261127223045,3,R005,quantity,numeric,Critical,Validity,Quantity is a number,65146,96,99.853,99.5,PASS
+20261127223045,3,R006,quantity,range,Major,Validity,Quantity between 1 and 100,65146,50,99.923,99.0,PASS
+20261127223045,3,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",65146,74,99.886,99.0,PASS
+20261127223045,3,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,65146,62,99.905,99.0,PASS
+20261127223045,3,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,65146,51,99.922,99.5,PASS
+20261127223045,3,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,65146,35,99.946,99.0,PASS
+20261127223045,3,R011,country,allowed_values,Minor,Validity,Country is CA or US,65146,43,99.934,98.5,PASS
+20261127223045,3,R012,email,regex,Minor,Validity,Email looks like an email,65146,109,99.833,98.5,PASS
+20261127223045,3,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",65146,282,99.567,99.0,PASS
+20261127223045,3,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,65146,0,100.0,98.5,PASS
+20261127223045,3,R015,order_status,allowed_values,Major,Validity,Status is a known value,65146,0,100.0,99.0,PASS
+20261127223045,4,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,64836,0,100.0,99.5,PASS
+20261127223045,4,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,64836,138,99.787,99.5,PASS
+20261127223045,4,R003,customer_id,not_null,Major,Completeness,Customer is known,64836,240,99.63,99.0,PASS
+20261127223045,4,R004,store_id,not_null,Major,Completeness,Store is known,64836,125,99.807,99.0,PASS
+20261127223045,4,R005,quantity,numeric,Critical,Validity,Quantity is a number,64836,93,99.857,99.5,PASS
+20261127223045,4,R006,quantity,range,Major,Validity,Quantity between 1 and 100,64836,71,99.89,99.0,PASS
+20261127223045,4,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",64836,68,99.895,99.0,PASS
+20261127223045,4,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,64836,54,99.917,99.0,PASS
+20261127223045,4,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,64836,50,99.923,99.5,PASS
+20261127223045,4,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,64836,35,99.946,99.0,PASS
+20261127223045,4,R011,country,allowed_values,Minor,Validity,Country is CA or US,64836,48,99.926,98.5,PASS
+20261127223045,4,R012,email,regex,Minor,Validity,Email looks like an email,64836,127,99.804,98.5,PASS
+20261127223045,4,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",64836,284,99.562,99.0,PASS
+20261127223045,4,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,64836,0,100.0,98.5,PASS
+20261127223045,4,R015,order_status,allowed_values,Major,Validity,Status is a known value,64836,0,100.0,99.0,PASS
+20261127223045,5,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,65379,0,100.0,99.5,PASS
+20261127223045,5,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,65379,559,99.145,99.5,FAIL
+20261127223045,5,R003,customer_id,not_null,Major,Completeness,Customer is known,65379,1071,98.362,99.0,FAIL
+20261127223045,5,R004,store_id,not_null,Major,Completeness,Store is known,65379,518,99.208,99.0,PASS
+20261127223045,5,R005,quantity,numeric,Critical,Validity,Quantity is a number,65379,409,99.374,99.5,FAIL
+20261127223045,5,R006,quantity,range,Major,Validity,Quantity between 1 and 100,65379,258,99.605,99.0,PASS
+20261127223045,5,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",65379,267,99.592,99.0,PASS
+20261127223045,5,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,65379,207,99.683,99.0,PASS
+20261127223045,5,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,65379,194,99.703,99.5,PASS
+20261127223045,5,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,65379,113,99.827,99.0,PASS
+20261127223045,5,R011,country,allowed_values,Minor,Validity,Country is CA or US,65379,188,99.712,98.5,PASS
+20261127223045,5,R012,email,regex,Minor,Validity,Email looks like an email,65379,503,99.231,98.5,PASS
+20261127223045,5,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",65379,1083,98.344,99.0,FAIL
+20261127223045,5,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,65379,0,100.0,98.5,PASS
+20261127223045,5,R015,order_status,allowed_values,Major,Validity,Status is a known value,65379,0,100.0,99.0,PASS
+20261127223045,6,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,66071,0,100.0,99.5,PASS
+20261127223045,6,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,66071,195,99.705,99.5,PASS
+20261127223045,6,R003,customer_id,not_null,Major,Completeness,Customer is known,66071,432,99.346,99.0,PASS
+20261127223045,6,R004,store_id,not_null,Major,Completeness,Store is known,66071,218,99.67,99.0,PASS
+20261127223045,6,R005,quantity,numeric,Critical,Validity,Quantity is a number,66071,148,99.776,99.5,PASS
+20261127223045,6,R006,quantity,range,Major,Validity,Quantity between 1 and 100,66071,96,99.855,99.0,PASS
+20261127223045,6,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",66071,99,99.85,99.0,PASS
+20261127223045,6,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,66071,85,99.871,99.0,PASS
+20261127223045,6,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,66071,90,99.864,99.5,PASS
+20261127223045,6,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,66071,47,99.929,99.0,PASS
+20261127223045,6,R011,country,allowed_values,Minor,Validity,Country is CA or US,66071,63,99.905,98.5,PASS
+20261127223045,6,R012,email,regex,Minor,Validity,Email looks like an email,66071,189,99.714,98.5,PASS
+20261127223045,6,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",66071,449,99.32,99.0,PASS
+20261127223045,6,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,66071,0,100.0,98.5,PASS
+20261127223045,6,R015,order_status,allowed_values,Major,Validity,Status is a known value,66071,0,100.0,99.0,PASS
+20261127223045,7,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,65121,0,100.0,99.5,PASS
+20261127223045,7,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,65121,85,99.869,99.5,PASS
+20261127223045,7,R003,customer_id,not_null,Major,Completeness,Customer is known,65121,147,99.774,99.0,PASS
+20261127223045,7,R004,store_id,not_null,Major,Completeness,Store is known,65121,74,99.886,99.0,PASS
+20261127223045,7,R005,quantity,numeric,Critical,Validity,Quantity is a number,65121,55,99.916,99.5,PASS
+20261127223045,7,R006,quantity,range,Major,Validity,Quantity between 1 and 100,65121,37,99.943,99.0,PASS
+20261127223045,7,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",65121,39,99.94,99.0,PASS
+20261127223045,7,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,65121,33,99.949,99.0,PASS
+20261127223045,7,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,65121,31,99.952,99.5,PASS
+20261127223045,7,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,65121,22,99.966,99.0,PASS
+20261127223045,7,R011,country,allowed_values,Minor,Validity,Country is CA or US,65121,35,99.946,98.5,PASS
+20261127223045,7,R012,email,regex,Minor,Validity,Email looks like an email,65121,90,99.862,98.5,PASS
+20261127223045,7,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",65121,155,99.762,99.0,PASS
+20261127223045,7,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,65121,0,100.0,98.5,PASS
+20261127223045,7,R015,order_status,allowed_values,Major,Validity,Status is a known value,65121,0,100.0,99.0,PASS
+20261127223045,8,R001,order_line_id,not_null,Critical,Completeness,Every line has a key,65048,0,100.0,99.5,PASS
+20261127223045,8,R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,65048,48,99.926,99.5,PASS
+20261127223045,8,R003,customer_id,not_null,Major,Completeness,Customer is known,65048,113,99.826,99.0,PASS
+20261127223045,8,R004,store_id,not_null,Major,Completeness,Store is known,65048,53,99.919,99.0,PASS
+20261127223045,8,R005,quantity,numeric,Critical,Validity,Quantity is a number,65048,47,99.928,99.5,PASS
+20261127223045,8,R006,quantity,range,Major,Validity,Quantity between 1 and 100,65048,17,99.974,99.0,PASS
+20261127223045,8,R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",65048,24,99.963,99.0,PASS
+20261127223045,8,R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,65048,23,99.965,99.0,PASS
+20261127223045,8,R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,65048,35,99.946,99.5,PASS
+20261127223045,8,R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,65048,14,99.978,99.0,PASS
+20261127223045,8,R011,country,allowed_values,Minor,Validity,Country is CA or US,65048,18,99.972,98.5,PASS
+20261127223045,8,R012,email,regex,Minor,Validity,Email looks like an email,65048,56,99.914,98.5,PASS
+20261127223045,8,R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",65048,110,99.831,99.0,PASS
+20261127223045,8,R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,65048,0,100.0,98.5,PASS
+20261127223045,8,R015,order_status,allowed_values,Major,Validity,Status is a known value,65048,0,100.0,99.0,PASS

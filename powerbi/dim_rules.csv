@@ -1,0 +1,16 @@
+rule_id,column,check,severity,dimension,description,threshold_pct
+R001,order_line_id,not_null,Critical,Completeness,Every line has a key,99.5
+R002,order_line_id,unique,Critical,Uniqueness,No line exported twice,99.5
+R003,customer_id,not_null,Major,Completeness,Customer is known,99.0
+R004,store_id,not_null,Major,Completeness,Store is known,99.0
+R005,quantity,numeric,Critical,Validity,Quantity is a number,99.5
+R006,quantity,range,Major,Validity,Quantity between 1 and 100,99.0
+R007,unit_price,range,Major,Validity,"Price between $0.01 and $10,000",99.0
+R008,discount_pct,range,Major,Validity,Discount between 0% and 90%,99.0
+R009,order_date,date_format,Critical,Validity,Order date is a real YYYY-MM-DD date,99.5
+R010,order_date,not_future,Major,Timeliness,Order date not after the reference date,99.0
+R011,country,allowed_values,Minor,Validity,Country is CA or US,98.5
+R012,email,regex,Minor,Validity,Email looks like an email,98.5
+R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",99.0
+R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,98.5
+R015,order_status,allowed_values,Major,Validity,Status is a known value,99.0
