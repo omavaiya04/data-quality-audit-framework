@@ -49,8 +49,15 @@ TEST_CASES = [
     ("TC-07", "allowed_values", "R011, R014, R015", "CA, US, XX", "XX fails", "test_tc07_allowed_values"),
     ("TC-08", "regex", "R012", "a@b.com, not-an-email, a@b", "Last two fail", "test_tc08_regex_email"),
     ("TC-09", "line_total", "R013", "2 x $10 less 10%: totals 18.00, 18.01, 19.80", "Within 1 cent passes; 19.80 fails", "test_tc09_line_total_consistency_with_tolerance"),
+    ("TC-11", "integer", "R016", "2, 2.0, 24.37, N/A", "Only 24.37 fails (quantity/price swapped)", "test_tc11_integer_flags_fractional_quantity"),
+    ("TC-12", "referential", "R017", "ST001, ST060, ST061, NULL", "ST061 fails: not in dim_stores.csv", "test_tc12_referential_store_must_exist"),
+    ("TC-13", "group_outlier", "R018", "60 grocery prices ~$10-16, one $120", "$120 flagged in Grocery, not in Electronics", "test_tc13_group_outlier_flags_extra_zero_within_its_category"),
+    ("TC-14", "date_in_batch_window", "R019", "Batch 2 (Aug 10-16): Aug 10, 16, 17, 9", "Aug 17 and Aug 9 fail; bounds inclusive", "test_tc14_date_must_fall_in_batch_week"),
+    ("TC-15", "domain_typo", "R020", "gmail.com, gmial.com, outlok.com, lakeheadu.ca", "Two typos fail; unknown but real domain passes", "test_tc15_domain_typo_but_not_unknown_domain"),
+    ("TC-16", "duplicate_business_key", "R021", "Same order+SKU under ids 1 and 2", "Id 2 fails; exact repeat of id 1 left to R002", "test_tc16_same_line_under_new_key"),
     ("TC-10", "end to end", "All", "10 clean rows, 1 with quantity 'N/A'", "1 defect logged, score 90%, batch REJECTED", "test_tc10_scorecard_and_signoff"),
 ]
+TEST_CASES.sort()
 
 
 def test_status() -> dict:

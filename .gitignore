@@ -1,6 +1,7 @@
 # generated data (recreate with: python src/generate_data.py)
 data/raw/*
 data/processed/*
+data/truth/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 __pycache__/

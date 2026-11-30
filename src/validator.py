@@ -85,6 +85,71 @@ def check_line_total(s, p, df, cfg):
     return comparable & ((expected - actual).abs() > p["tolerance"])
 
 
+def check_integer(s, p, df, cfg):
+    # 2.0 is fine, 24.37 is not; text is R005's job
+    v = pd.to_numeric(s, errors="coerce")
+    return v.notna() & (v != v.round())
+
+
+def check_referential(s, p, df, cfg):
+    """Value must exist in a dimension table (e.g. every store_id is a real store)."""
+    dim = pd.read_csv(ROOT / p["file"], dtype=str)[p["key"]]
+    return s.notna() & ~s.isin(set(dim))
+
+
+def check_group_outlier(s, p, df, cfg):
+    """Robust z-score within each group (median and MAD of log values).
+    Statistical, so it flags rows for review: a real $899 TV and a $89.90
+    cable keyed as $899 can look the same."""
+    v = pd.to_numeric(s, errors="coerce")
+    lv = np.log(v.where(v > 0))
+    g = df[p["group"]]
+    med = lv.groupby(g).transform("median")
+    mad = (lv - med).abs().groupby(g).transform("median")
+    z = 0.6745 * (lv - med) / mad.replace(0, np.nan)
+    return z.abs() > p["threshold"]
+
+
+def check_date_in_batch_window(s, p, df, cfg):
+    """A valid, non-future date must fall inside its batch's week."""
+    d = pd.to_datetime(s, format="%Y-%m-%d", errors="coerce")
+    start = pd.Timestamp(p["first_batch_start"]) + pd.to_timedelta(
+        (df[cfg["batch_column"]].astype(int) - 1) * p["days_per_batch"], unit="D")
+    end = start + pd.Timedelta(days=p["days_per_batch"])
+    checkable = d.notna() & (d <= pd.Timestamp(cfg["reference_date"]))
+    return checkable & ((d < start) | (d >= end))
+
+
+def _levenshtein(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def check_domain_typo(s, p, df, cfg):
+    """Domain is not a known one but is 1-2 edits away from one (gmial.com).
+    Unknown domains that are not near a known one are allowed."""
+    known = set(p["known_domains"])
+    dom = s.astype(str).str.split("@").str[-1].str.lower()
+    verdict = {d: d not in known and min(_levenshtein(d, k) for k in known) <= p["max_distance"]
+               for d in dom.dropna().unique()}
+    return s.notna() & dom.map(verdict).fillna(False).astype(bool)
+
+
+def check_duplicate_business_key(s, p, df, cfg):
+    """Same line exported again under a NEW key. Exact repeats of the key are
+    R002's job, so only the first copy of each key takes part here."""
+    first_of_key = ~s.duplicated(keep="first")
+    cols = df[p["columns"]].fillna("").astype(str)
+    k = cols.iloc[:, 0].str.cat([cols[c] for c in cols.columns[1:]], sep="|")
+    dup = k[first_of_key].duplicated(keep="first")
+    return dup.reindex(s.index, fill_value=False)
+
+
 CHECKS = {
     "not_null": check_not_null,
     "unique": check_unique,
@@ -95,6 +160,12 @@ CHECKS = {
     "allowed_values": check_allowed_values,
     "regex": check_regex,
     "line_total": check_line_total,
+    "integer": check_integer,
+    "referential": check_referential,
+    "group_outlier": check_group_outlier,
+    "date_in_batch_window": check_date_in_batch_window,
+    "domain_typo": check_domain_typo,
+    "duplicate_business_key": check_duplicate_business_key,
 }
 
 

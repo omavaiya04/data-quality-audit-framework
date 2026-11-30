@@ -14,3 +14,9 @@ R012,email,regex,Minor,Validity,Email looks like an email,98.5
 R013,line_total,line_total,Major,Consistency,"line_total = quantity x unit_price x (1 - discount), within 1 cent",99.0
 R014,category,allowed_values,Minor,Validity,Category is in the product catalogue,98.5
 R015,order_status,allowed_values,Major,Validity,Status is a known value,99.0
+R016,quantity,integer,Critical,Validity,Quantity is a whole number,99.5
+R017,store_id,referential,Major,Consistency,Store exists in the store table,99.0
+R018,unit_price,group_outlier,Minor,Validity,"Price is not an outlier for its category (robust z > 3.5, flag for review)",98.5
+R019,order_date,date_in_batch_window,Major,Timeliness,Order date falls inside its batch week,99.0
+R020,email,domain_typo,Minor,Validity,Email domain is not a typo of a common domain,98.5
+R021,order_line_id,duplicate_business_key,Critical,Uniqueness,Same line not exported again under a new key,99.5
